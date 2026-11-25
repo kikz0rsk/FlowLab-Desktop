@@ -1,6 +1,6 @@
-#include "gui/logswindow.h"
+#include "logswindow.h"
 
-#include "logger.h"
+#include "../logging/logger.h"
 #include "ui_logswindow.h"
 
 LogsWindow::LogsWindow(QWidget *parent) :

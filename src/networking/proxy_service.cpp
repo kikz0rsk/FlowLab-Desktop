@@ -13,9 +13,8 @@
 #include "dns_manager.h"
 #include "tracy/Tracy.hpp"
 
-#include "logger.h"
-#include "file_writer.h"
-#include "socket_utils.h"
+#include "../logging/logger.h"
+#include "../logging/file_writer.h"
 #include "tcp_connection.h"
 #include "udp_connection.h"
 

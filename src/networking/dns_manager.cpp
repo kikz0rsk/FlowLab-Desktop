@@ -1,7 +1,7 @@
 #include "dns_manager.h"
 
 #include "dns_entry.h"
-#include "logger.h"
+#include "../logging/logger.h"
 
 std::shared_ptr<DnsEntry> DnsManager::addDnsEntry(DnsEntry &&entry) {
 	auto res = this->dnsEntries.emplace_back(std::make_shared<DnsEntry>(std::forward<DnsEntry>(entry)));

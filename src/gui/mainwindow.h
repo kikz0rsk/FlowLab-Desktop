@@ -7,9 +7,8 @@
 #include <thread>
 #include <pcapplusplus/PcapFileDevice.h>
 
-#include "proxy_service.h"
-#include "tls_page.h"
-#include "../sockets.h"
+#include "../networking/proxy_service.h"
+#include "pages/tls_page.h"
 
 class DnsPage;
 class ConnectionsPage;

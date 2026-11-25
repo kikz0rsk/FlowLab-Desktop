@@ -1,13 +1,13 @@
-#include "gui/connections_page.h"
+#include "connections_page.h"
 
 #include <utility>
 
-#include "log_processor.h"
+#include "../../networking/processing/log_processor.h"
 #include "gui/syntax_highlighter.h"
 #include "ui_connections_page.h"
-#include "ndpi.h"
-#include "tcp_connection.h"
-#include "gui/mainwindow.h"
+#include "../../utils/ndpi.h"
+#include "../../networking/tcp_connection.h"
+#include "../mainwindow.h"
 
 ConnectionsPage::ConnectionsPage(MainWindow& mainWindow, QWidget *parent) :
 	QWidget(parent), mainWindow(mainWindow), ui(new Ui::ConnectionsPage) {

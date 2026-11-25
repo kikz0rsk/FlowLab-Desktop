@@ -6,12 +6,11 @@
 #include <pcapplusplus/IPv6Layer.h>
 
 #include "client.h"
-#include "logger.h"
+#include "../logging/logger.h"
 #include "remote_socket_status.h"
-#include "socket_utils.h"
-#include "file_writer.h"
+#include "../logging/file_writer.h"
 #include "proxy_service.h"
-#include "iprocessor.h"
+#include "processing/iprocessor.h"
 
 Connection::Connection(
 	std::shared_ptr<ProxyService> proxyService,

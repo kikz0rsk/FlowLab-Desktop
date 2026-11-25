@@ -10,13 +10,13 @@
 
 #include <botan/tls_server.h>
 
-#include "client.h"
-#include "client_forwarder.h"
-#include "connection_manager.h"
-#include "logger.h"
+#include "../client.h"
+#include "tls/client_forwarder.h"
+#include "../connection_manager.h"
+#include "../../logging/logger.h"
 #include "processor_context.h"
-#include "server_forwarder.h"
-#include "tcp_connection.h"
+#include "tls/server_forwarder.h"
+#include "../tcp_connection.h"
 #include "pcapplusplus/Layer.h"
 #include "pcapplusplus/Packet.h"
 #include "pcapplusplus/SSLLayer.h"

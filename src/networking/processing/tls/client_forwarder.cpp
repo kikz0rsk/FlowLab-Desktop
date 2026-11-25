@@ -1,7 +1,7 @@
 #include "client_forwarder.h"
 
 #include <botan/auto_rng.h>
-#include "logger.h"
+#include "../../../logging/logger.h"
 
 ClientForwarder::ClientForwarder(
 	std::string serverName,

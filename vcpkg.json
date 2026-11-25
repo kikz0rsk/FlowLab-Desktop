@@ -1,9 +1,9 @@
 {
   "dependencies": [
+    "boost-asio",
     "boost-signals2",
     "botan",
     "nlohmann-json",
-    "openssl",
-    "boost-asio"
+    "openssl"
   ]
 }

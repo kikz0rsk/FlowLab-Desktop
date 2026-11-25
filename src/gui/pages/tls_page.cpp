@@ -1,14 +1,15 @@
-#include "gui/tls_page.h"
+#include "tls_page.h"
 
 #include <utility>
 
 #include "gui/syntax_highlighter.h"
 #include "ui_tls_page.h"
-#include "tcp_connection.h"
-#include "gui/mainwindow.h"
-#include "ndpi.h"
-#include "proxy_service.h"
-#include "tls_processor.h"
+#include "../../networking/tcp_connection.h"
+#include "../mainwindow.h"
+#include "../../utils/ndpi.h"
+#include "../../networking/proxy_service.h"
+#include "../../networking/processing/tls_processor.h"
+#include "networking/processing/log_processor.h"
 
 TlsPage::TlsPage(MainWindow& mainWindow, QWidget *parent) :
 	QWidget(parent), mainWindow(mainWindow), ui(new Ui::TlsPage), proxy(new QSortFilterProxyModel(ui->connectionsList)) {
@@ -90,16 +91,20 @@ void TlsPage::listView_activated(const QModelIndex &index) {
 	ui->destinationIpText->setText(QString::fromStdString(connection->getDstIp().toString()));
 	ui->sourcePortText->setText(QString::number((uint) connection->getSrcPort()));
 	ui->destinationPortText->setText(QString::number(connection->getDstPort()));
-	if (showMode == 0) {
-		std::vector<char> buffer(connection->getUnencryptedStream().begin(), connection->getUnencryptedStream().end());
-		ui->connectionStream->setPlainText(QString::fromUtf8(buffer.data(), buffer.size()));
-	} else {
-		std::vector<char> buffer(connection->getUnencryptedStream().begin(), connection->getUnencryptedStream().end());
-		if (buffer.size() % 2 == 1) {
-			buffer.emplace_back(0);
+
+	if (const auto proc = connection->getProcessor<LogProcessor>()) {
+		const auto lock = std::scoped_lock(proc->getMutex());
+		if (showMode == 0) {
+			std::vector<char> buffer(proc->getStream().begin(), proc->getStream().end());
+			ui->connectionStream->setPlainText(QString::fromUtf8(buffer.data(), buffer.size()));
+		} else {
+			std::vector<char> buffer(proc->getStream().begin(), proc->getStream().end());
+			if (buffer.size() % 2 == 1) {
+				buffer.emplace_back(0);
+			}
+			const auto length = buffer.size() / 2;
+			ui->connectionStream->setPlainText(QString::fromUtf16((const char16_t *) buffer.data(), length));
 		}
-		const auto length = buffer.size() / 2;
-		ui->connectionStream->setPlainText(QString::fromUtf16((const char16_t *) buffer.data(), length));
 	}
 
 	if (const auto tlsProc = connection->getProcessor<TlsProcessor>(); tlsProc) {

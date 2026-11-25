@@ -3,7 +3,7 @@
 #include <QApplication>
 #include <csignal>
 
-#include "proxy_service.h"
+#include "networking/proxy_service.h"
 #include "tracy/Tracy.hpp"
 
 int main(int argc, char *argv[]) {

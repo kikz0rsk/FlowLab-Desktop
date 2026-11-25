@@ -19,13 +19,13 @@
 #include <tracy/Tracy.hpp>
 #include <botan/x509_ext.h>
 
-#include "logger.h"
-#include "server_forwarder.h"
+#include "../logging/logger.h"
+#include "processing/tls/server_forwarder.h"
 #include "connection_manager.h"
-#include "defer.h"
-#include "iprocessor.h"
-#include "log_processor.h"
-#include "tls_processor.h"
+#include "../utils/defer.h"
+#include "processing/iprocessor.h"
+#include "processing/log_processor.h"
+#include "processing/tls_processor.h"
 
 TcpConnection::TcpConnection(
 	std::shared_ptr<ProxyService> proxyService,

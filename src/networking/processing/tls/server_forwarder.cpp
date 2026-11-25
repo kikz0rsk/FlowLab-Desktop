@@ -6,7 +6,7 @@
 #include <botan/tls_session_manager_memory.h>
 #include <botan/x509_ext.h>
 
-#include "logger.h"
+#include "../../../logging/logger.h"
 
 ServerForwarderCredentials::ServerForwarderCredentials() = default;
 

@@ -13,8 +13,8 @@
 #include <tracy/Tracy.hpp>
 
 #include "dns_manager.h"
-#include "log_processor.h"
-#include "packet_utils.h"
+#include "processing/log_processor.h"
+#include "../utils/packet_utils.h"
 #include "proxy_service.h"
 
 UdpConnection::UdpConnection(

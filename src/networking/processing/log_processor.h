@@ -43,7 +43,7 @@ class LogProcessor : public IProcessor {
 		requires std::invocable<Callback>
 		std::vector<uint8_t> logAndForward(std::span<const uint8_t> data, ProcessorRuntimeContext& context, NextForwarderCallback next, Callback logCallback) {
 			{
-				std::unique_lock lock(this->mutex);
+				const std::unique_lock lock(this->mutex);
 				this->stream.insert(this->stream.end(), data.begin(), data.end());
 			}
 

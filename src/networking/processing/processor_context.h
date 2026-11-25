@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "connection.h"
+#include "../connection.h"
 
 struct ProcessorInitContext {
 	std::shared_ptr<Connection> connection;

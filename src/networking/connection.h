@@ -13,7 +13,7 @@
 #include "client.h"
 #include "protocol.h"
 #include "remote_socket_status.h"
-#include "ndpi.h"
+#include "../utils/ndpi.h"
 
 class IProcessor;
 class DnsManager;

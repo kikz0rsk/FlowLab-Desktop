@@ -6,11 +6,11 @@
 
 #include "gui/mainwindow.h"
 
-#include "gui/connections_page.h"
+#include "pages/connections_page.h"
 #include "./ui_mainwindow.h"
-#include "gui/logswindow.h"
-#include "gui/dns_page.h"
-#include "gui/tls_page.h"
+#include "logswindow.h"
+#include "pages/dns_page.h"
+#include "pages/tls_page.h"
 
 MainWindow::MainWindow(std::shared_ptr<ProxyService> proxyService, QWidget *parent)	:
 	QMainWindow(parent), ui(new Ui::MainWindow), proxyService(std::move(proxyService)) {

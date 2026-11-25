@@ -16,7 +16,6 @@ find_package(botan CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
 include_directories(${PcapPlusPlus_INCLUDE_DIRS})
-include_directories(include/)
 include_directories(lib/include/)
 set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR})
 
@@ -60,9 +59,9 @@ else()
     endif()
 endif()
 
-file(GLOB_RECURSE HEADERS LIST_DIRECTORIES false CONFIGURE_DEPENDS include/*.h include/*.hpp)
+file(GLOB_RECURSE HEADERS LIST_DIRECTORIES false CONFIGURE_DEPENDS src/*.h src/*.hpp)
 target_sources(${PROJECT_NAME} PRIVATE FILE_SET fileSetHeader TYPE HEADERS
-        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
+        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src
         FILES ${HEADERS}
 )
 

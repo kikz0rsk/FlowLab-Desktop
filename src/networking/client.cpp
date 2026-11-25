@@ -16,13 +16,13 @@
 
 #include "connection_manager.h"
 #include "dns_manager.h"
-#include "file_writer.h"
-#include "logger.h"
+#include "../logging/file_writer.h"
+#include "../logging/logger.h"
 #include "protocol.h"
 #include "proxy_service.h"
 #include "tcp_connection.h"
 #include "udp_connection.h"
-#include "owned_parsed_packet.h"
+#include "../utils/owned_parsed_packet.h"
 
 Client::Client(
 	std::weak_ptr<ProxyService> proxyService,

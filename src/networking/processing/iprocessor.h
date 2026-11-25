@@ -4,7 +4,7 @@
 #include <span>
 #include <cstdint>
 
-#include "remote_socket_status.h"
+#include "../remote_socket_status.h"
 
 struct ProcessorInitContext;
 struct ProcessorRuntimeContext;

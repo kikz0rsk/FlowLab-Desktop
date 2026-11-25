@@ -6,7 +6,7 @@
 
 #include "client.h"
 #include "connection.h"
-#include "processor_context.h"
+#include "processing/processor_context.h"
 #include "tcp_state.h"
 #include "tcp_status.h"
 
