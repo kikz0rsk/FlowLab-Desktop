@@ -12,9 +12,10 @@
 #include "networking/processing/log_processor.h"
 
 TlsPage::TlsPage(MainWindow& mainWindow, QWidget *parent) :
-	QWidget(parent), mainWindow(mainWindow), ui(new Ui::TlsPage), proxy(new QSortFilterProxyModel(ui->connectionsList)) {
+	QWidget(parent), mainWindow(mainWindow), ui(new Ui::TlsPage) {
 	ui->setupUi(this);
-	this->ui->enableTlsProxyCheckbox->setCheckState(mainWindow.getProxyService()->getEnableTlsRelay() == true ? Qt::CheckState::Checked : Qt::CheckState::Unchecked);
+	this->proxy = new QSortFilterProxyModel(ui->connectionsList);
+	this->ui->enableTlsProxyCheckbox->setCheckState(mainWindow.getProxyService()->isTlsRelayEnabled() ? Qt::CheckState::Checked : Qt::CheckState::Unchecked);
 	connect(this, &TlsPage::addConnection, this, &TlsPage::onAddConnection);
 	connect(this, &TlsPage::removeConnection, this, &TlsPage::onRemoveConnection);
 	connect(ui->connectionsList, &QTreeView::activated, this, &TlsPage::listView_activated);

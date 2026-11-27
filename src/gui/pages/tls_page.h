@@ -39,7 +39,7 @@ class TlsPage : public QWidget
 		MainWindow& mainWindow;
 		Ui::TlsPage *ui;
 		QStandardItemModel model;
-		QSortFilterProxyModel* proxy;
+		QSortFilterProxyModel* proxy = nullptr;
 		int showMode = 0;
 		boost::signals2::connection onTlsConnectionSignalConnection;
 		const QSet<int> numericCols = { 0, 3, 5 };
