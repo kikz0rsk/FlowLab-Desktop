@@ -30,12 +30,9 @@
 TcpConnection::TcpConnection(
 	std::shared_ptr<ProxyService> proxyService,
 	std::shared_ptr<Client> client,
-	const pcpp::IPAddress& src_ip,
-	const pcpp::IPAddress& dst_ip,
-	uint16_t src_port,
-	uint16_t dst_port,
+	SocketAddress sockAddress,
 	ndpi::ndpi_detection_module_struct *ndpiStruct
-) : Connection(proxyService, std::move(client), src_ip, dst_ip, src_port, dst_port, Protocol::TCP, ndpiStruct),
+) : Connection(proxyService, std::move(client), std::move(sockAddress), Protocol::TCP, ndpiStruct),
 		destSocket(proxyService->getIoContext()) {
 	this->processors.emplace_back(std::make_shared<TlsProcessor>());
 	this->processors.emplace_back(std::make_shared<LogProcessor>());
@@ -297,7 +294,7 @@ boost::asio::awaitable<void> TcpConnection::openSocket() {
 	try {
 		setRemoteSocketStatus(RemoteSocketStatus::INITIATING);
 		co_await this->destSocket.async_connect(
-			boost::asio::ip::tcp::endpoint(boost::asio::ip::make_address(this->dstIp.toString()), this->dstPort),
+			boost::asio::ip::tcp::endpoint(boost::asio::ip::make_address(this->sockAddress.dstIp.toString()), this->sockAddress.dstPort),
 			boost::asio::use_awaitable
 		);
 		Logger::get().log("Connected to remote socket");
@@ -553,7 +550,7 @@ void TcpConnection::logToFile() {
 }
 
 std::unique_ptr<pcpp::TcpLayer> TcpConnection::buildTcpLayer() const {
-	auto tcpLayer = std::make_unique<pcpp::TcpLayer>(dstPort, srcPort);
+	auto tcpLayer = std::make_unique<pcpp::TcpLayer>(this->sockAddress.dstPort, this->sockAddress.srcPort);
 	tcpLayer->getTcpHeader()->ackNumber = pcpp::hostToNet32(this->tcpState.ackNumber);
 	tcpLayer->getTcpHeader()->sequenceNumber = pcpp::hostToNet32(this->tcpState.seqNumber);
 	tcpLayer->getTcpHeader()->windowSize = pcpp::hostToNet16(this->tcpState.ourWindowSize);

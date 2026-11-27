@@ -11,6 +11,7 @@
 #include <pcapplusplus/PcapFileDevice.h>
 
 #include "client.h"
+#include "sock_address.h"
 #include "protocol.h"
 #include "remote_socket_status.h"
 #include "../utils/ndpi.h"
@@ -29,17 +30,14 @@ class Connection : public std::enable_shared_from_this<Connection> {
 
 		enum class IpVersion {
 			IPV4,
-			IPV6
+			IPV6,
 		};
 
 	protected:
 		std::shared_ptr<ProxyService> proxyService;
 
 		unsigned long long orderNum{};
-		pcpp::IPAddress srcIp;
-		pcpp::IPAddress dstIp;
-		uint16_t srcPort{};
-		uint16_t dstPort{};
+		SocketAddress sockAddress{};
 		std::atomic<RemoteSocketStatus> remoteSocketStatus = RemoteSocketStatus::CLOSED;
 		std::chrono::system_clock::time_point connStartTime = std::chrono::system_clock::now();
 		std::optional<std::chrono::system_clock::time_point> lastPacketSentTime;
@@ -69,10 +67,7 @@ class Connection : public std::enable_shared_from_this<Connection> {
 		Connection(
 			std::shared_ptr<ProxyService> proxyService,
 			std::shared_ptr<Client> client,
-			pcpp::IPAddress src_ip,
-			pcpp::IPAddress dst_ip,
-			uint16_t src_port,
-			uint16_t dst_port,
+			SocketAddress sockAddress,
 			Protocol protocol,
 			ndpi::ndpi_detection_module_struct *ndpiStruct
 		);
@@ -121,21 +116,7 @@ class Connection : public std::enable_shared_from_this<Connection> {
 
 		[[nodiscard]] const std::optional<std::chrono::system_clock::time_point> &getLastPacketSentTime() const;
 
-		[[nodiscard]] const pcpp::IPAddress &getSrcIp() const;
-
-		void setSrcIp(const pcpp::IPAddress &srcIp);
-
-		[[nodiscard]] const pcpp::IPAddress &getDstIp() const;
-
-		void setDstIp(const pcpp::IPAddress &dstIp);
-
-		[[nodiscard]] uint16_t getSrcPort() const;
-
-		void setSrcPort(uint16_t srcPort);
-
-		[[nodiscard]] uint16_t getDstPort() const;
-
-		void setDstPort(uint16_t dstPort);
+		[[nodiscard]] const SocketAddress& getSocketAddress() const;
 
 		[[nodiscard]] RemoteSocketStatus getRemoteSocketStatus() const;
 

@@ -170,6 +170,13 @@ bool Client::processIncomingData() {
 
 	auto connection = this->connectionManager->find(getClientIp(), srcIp, dstIp, srcPort, dstPort, protocol);
 	if (!connection) {
+		SocketAddress addr {
+			.srcIp = srcIp,
+			.dstIp = dstIp,
+			.srcPort = srcPort,
+			.dstPort = dstPort,
+		};
+
 		if (protocol == Protocol::TCP) {
 			if (auto tcpPacket = packet->packet.getLayerOfType<pcpp::TcpLayer>()) {
 				if (tcpPacket->getTcpHeader()->synFlag == 0) {
@@ -183,20 +190,14 @@ bool Client::processIncomingData() {
 			connection = std::make_shared<TcpConnection>(
 				proxyServicePtr,
 				shared_from_this(),
-				srcIp,
-				dstIp,
-				srcPort,
-				dstPort,
+				std::move(addr),
 				proxyServicePtr->getNdpiStruct()
 			);
 		} else {
 			connection = std::make_shared<UdpConnection>(
 				proxyServicePtr,
 				shared_from_this(),
-				srcIp,
-				dstIp,
-				srcPort,
-				dstPort,
+				std::move(addr),
 				proxyServicePtr->getNdpiStruct()
 			);
 		}

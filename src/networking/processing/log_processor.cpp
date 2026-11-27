@@ -48,8 +48,8 @@ void LogProcessor::tryInitFile(ProcessorRuntimeContext &context) {
 	std::string path = std::format(
 		"tls-streams/{}_{}_{}.log",
 		conn->getClient()->getClientIp().toString(),
-		conn->getSrcPort(),
-		tlsProc->getState().domains.empty() ? conn->getDstIp().toString() : tlsProc->getState().domains[0]
+		conn->getSocketAddress().srcPort,
+		tlsProc->getState().domains.empty() ? conn->getSocketAddress().dstIp.toString() : tlsProc->getState().domains[0]
 	);
 	path = std::regex_replace(path, std::regex("(:|\\*)"), "_");
 	this->logFile = std::ofstream(path);

@@ -81,10 +81,11 @@ void ConnectionsPage::listView_activated(const QModelIndex &index) {
 	ui->sentText->setText(QString::number(connection->getSentPacketCount()) + " packets (" + QString::number(connection->getSentBytes()) + " bytes)");
 	ui->receivedText->setText(QString::number(connection->getReceivedPacketCount()) + " packets (" + QString::number(connection->getReceivedBytes()) + " bytes)");
 	auto readLock = connection->getReadLock();
-	ui->sourceIpText->setText(QString::fromStdString(connection->getSrcIp().toString()));
-	ui->destinationIpText->setText(QString::fromStdString(connection->getDstIp().toString()));
-	ui->sourcePortText->setText(QString::number((uint) connection->getSrcPort()));
-	ui->destinationPortText->setText(QString::number(connection->getDstPort()));
+	const auto& addr = connection->getSocketAddress();
+	ui->sourceIpText->setText(QString::fromStdString(addr.srcIp.toString()));
+	ui->destinationIpText->setText(QString::fromStdString(addr.dstIp.toString()));
+	ui->sourcePortText->setText(QString::number((uint) addr.srcPort));
+	ui->destinationPortText->setText(QString::number(addr.dstPort));
 
 	const auto logProc = connection->getProcessor<LogProcessor>();
 	if (logProc) {
@@ -130,16 +131,17 @@ void ConnectionsPage::listView_activated(const QModelIndex &index) {
 }
 
 void ConnectionsPage::onAddConnection(std::shared_ptr<Connection> connection) {
+	const auto& addr = connection->getSocketAddress();
 	auto *orderNum = new QStandardItem(QString::number(connection->getOrderNum()));
 	orderNum->setData(QVariant(connection->getOrderNum()), Qt::UserRole);
 	auto *clientIp = new QStandardItem(QString::fromStdString(connection->getClient()->getClientIp().toString()));
 	clientIp->setData(QVariant::fromValue(connection));
-	auto *srcIp = new QStandardItem(QString::fromStdString(connection->getSrcIp().toString()));
-	auto *srcPort = new QStandardItem(QString::number((uint) connection->getSrcPort()));
-	srcPort->setData(QVariant(connection->getSrcPort()), Qt::UserRole);
-	auto *dstIp = new QStandardItem(QString::fromStdString(connection->getDstIp().toString()));
-	auto *dstPort = new QStandardItem(QString::number(connection->getDstPort()));
-	dstPort->setData(QVariant(connection->getDstPort()), Qt::UserRole);
+	auto *srcIp = new QStandardItem(QString::fromStdString(addr.srcIp.toString()));
+	auto *srcPort = new QStandardItem(QString::number((uint) addr.srcPort));
+	srcPort->setData(QVariant(addr.srcPort), Qt::UserRole);
+	auto *dstIp = new QStandardItem(QString::fromStdString(addr.dstIp.toString()));
+	auto *dstPort = new QStandardItem(QString::number(addr.dstPort));
+	dstPort->setData(QVariant(addr.dstPort), Qt::UserRole);
 	auto *protocol = new QStandardItem(connection->getProtocol() == Protocol::TCP ? "TCP" : "UDP");
 	model.insertRow(0, {orderNum, clientIp, srcIp, srcPort, dstIp, dstPort, protocol});
 }

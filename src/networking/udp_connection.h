@@ -14,10 +14,7 @@ class UdpConnection : public Connection {
 		UdpConnection(
 			std::shared_ptr<ProxyService> proxyService,
 			std::shared_ptr<Client> client,
-			pcpp::IPAddress src_ip,
-			pcpp::IPAddress dst_ip,
-			uint16_t src_port,
-			uint16_t dst_port,
+			SocketAddress sockAddress,
 			ndpi::ndpi_detection_module_struct *ndpiStruct
 		);
 

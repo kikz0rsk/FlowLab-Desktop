@@ -20,12 +20,9 @@
 UdpConnection::UdpConnection(
 	std::shared_ptr<ProxyService> proxyService,
 	std::shared_ptr<Client> client,
-	pcpp::IPAddress src_ip,
-	pcpp::IPAddress dst_ip,
-	uint16_t src_port,
-	uint16_t dst_port,
+	SocketAddress sockAddress,
 	ndpi::ndpi_detection_module_struct *ndpiStruct
-) : Connection(proxyService, std::move(client), src_ip, dst_ip, src_port, dst_port, Protocol::UDP, ndpiStruct), destSocket(proxyService->getIoContext()) {
+) : Connection(proxyService, std::move(client), std::move(sockAddress), Protocol::UDP, ndpiStruct), destSocket(proxyService->getIoContext()) {
 	this->processors.emplace_back(std::make_shared<LogProcessor>());
 }
 
@@ -63,7 +60,7 @@ boost::asio::awaitable<void> UdpConnection::openSocket() {
 	try {
 		setRemoteSocketStatus(RemoteSocketStatus::INITIATING);
 		co_await this->destSocket.async_connect(
-			boost::asio::ip::udp::endpoint(boost::asio::ip::make_address(this->dstIp.toString()), this->dstPort),
+			boost::asio::ip::udp::endpoint(boost::asio::ip::make_address(this->sockAddress.dstIp.toString()), this->sockAddress.dstPort),
 			boost::asio::use_awaitable
 		);
 
@@ -138,7 +135,7 @@ boost::asio::awaitable<void> UdpConnection::read() {
 std::unique_ptr<pcpp::Packet> UdpConnection::encapsulateResponseDataToPacket(std::span<const uint8_t> data) {
 	pcpp::Layer *ipLayer = buildIpLayer().release();
 
-	auto* udpLayer = new pcpp::UdpLayer(dstPort, srcPort);
+	auto* udpLayer = new pcpp::UdpLayer(this->sockAddress.dstPort, this->sockAddress.srcPort);
 	auto* payloadLayer = new pcpp::PayloadLayer(data.data(), data.size());
 
 	auto udpPacket = std::make_unique<pcpp::Packet>(100 + data.size());

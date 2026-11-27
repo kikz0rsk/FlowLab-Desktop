@@ -15,18 +15,12 @@
 Connection::Connection(
 	std::shared_ptr<ProxyService> proxyService,
 	std::shared_ptr<Client> client,
-	pcpp::IPAddress src_ip,
-	pcpp::IPAddress dst_ip,
-	uint16_t src_port,
-	uint16_t dst_port,
+	SocketAddress sockAddress,
 	Protocol protocol,
 	ndpi::ndpi_detection_module_struct *ndpiStruct
 ) :
-	proxyService(proxyService),
-	srcIp(src_ip),
-	dstIp(dst_ip),
-	srcPort(src_port),
-	dstPort(dst_port),
+	proxyService(std::move(proxyService)),
+	sockAddress(std::move(sockAddress)),
 	protocol(protocol),
 	ndpiStr(ndpiStruct),
 	client(std::move(client)) {
@@ -95,36 +89,8 @@ const std::optional<std::chrono::system_clock::time_point> & Connection::getLast
 	return lastPacketSentTime;
 }
 
-const pcpp::IPAddress & Connection::getSrcIp() const {
-	return srcIp;
-}
-
-void Connection::setSrcIp(const pcpp::IPAddress &srcIp) {
-	Connection::srcIp = srcIp;
-}
-
-const pcpp::IPAddress & Connection::getDstIp() const {
-	return dstIp;
-}
-
-void Connection::setDstIp(const pcpp::IPAddress &dstIp) {
-	Connection::dstIp = dstIp;
-}
-
-uint16_t Connection::getSrcPort() const {
-	return srcPort;
-}
-
-void Connection::setSrcPort(uint16_t srcPort) {
-	Connection::srcPort = srcPort;
-}
-
-uint16_t Connection::getDstPort() const {
-	return dstPort;
-}
-
-void Connection::setDstPort(uint16_t dstPort) {
-	Connection::dstPort = dstPort;
+const SocketAddress & Connection::getSocketAddress() const {
+	return this->sockAddress;
 }
 
 RemoteSocketStatus Connection::getRemoteSocketStatus() const {
@@ -162,25 +128,27 @@ std::unique_ptr<ndpi::ndpi_flow_struct, std::function<void(ndpi::ndpi_flow_struc
 }
 
 void Connection::log(const std::string &msg) const {
+	const auto& addr = this->sockAddress;
 	Logger::get().log(
-		std::format("[{}:{} -> {}:{} {}] {}", srcIp.toString(), srcPort, dstIp.toString(), dstPort, protocol == Protocol::TCP ? "TCP" : "UDP", msg)
+		std::format("[{}:{} -> {}:{} {}] {}", addr.srcIp.toString(), addr.srcPort, addr.dstIp.toString(), addr.dstPort, protocol == Protocol::TCP ? "TCP" : "UDP", msg)
 	);
 }
 
 bool Connection::isIpv6() const {
-	return srcIp.getType() == pcpp::IPAddress::IPv6AddressType;
+	return this->sockAddress.srcIp.getType() == pcpp::IPAddress::IPv6AddressType;
 }
 
 std::unique_ptr<pcpp::Layer> Connection::buildIpLayer() {
+	const auto& addr = this->sockAddress;
 	if (isIpv6()) {
-		auto ipLayer = std::make_unique<pcpp::IPv6Layer>(dstIp.getIPv6(), srcIp.getIPv6());
+		auto ipLayer = std::make_unique<pcpp::IPv6Layer>(addr.dstIp.getIPv6(), addr.srcIp.getIPv6());
 		ipLayer->getIPv6Header()->hopLimit = 64;
 		ipLayer->getIPv6Header()->nextHeader = this->protocol == Protocol::TCP ? pcpp::PACKETPP_IPPROTO_TCP : pcpp::PACKETPP_IPPROTO_UDP;
 
 		return ipLayer;
 	}
 
-	auto ipLayer = std::make_unique<pcpp::IPv4Layer>(dstIp.getIPv4(), srcIp.getIPv4());
+	auto ipLayer = std::make_unique<pcpp::IPv4Layer>(addr.dstIp.getIPv4(), addr.srcIp.getIPv4());
 	ipLayer->getIPv4Header()->timeToLive = 64;
 	ipLayer->getIPv4Header()->protocol = this->protocol == Protocol::TCP ? pcpp::PACKETPP_IPPROTO_TCP : pcpp::PACKETPP_IPPROTO_UDP;
 
@@ -232,15 +200,16 @@ void Connection::logToFile() {
 	std::istringstream stream(buf);
 	nlohmann::json json;
 	stream >> json;
+	const auto& addr = this->sockAddress;
 
 	this->fileWriter->writeConnectionLog(
 		connStartTime.time_since_epoch().count() / 1'000'000,
 		std::chrono::system_clock::now().time_since_epoch().count() / 1'000'000,
 		this->client->getClientIp().toString(),
-		this->srcIp.toString(),
-		this->srcPort,
-		this->dstIp.toString(),
-		this->dstPort,
+		addr.srcIp.toString(),
+		addr.srcPort,
+		addr.dstIp.toString(),
+		addr.dstPort,
 		this->protocol == Protocol::TCP ? "TCP" : "UDP",
 		this->sentBytes.load(),
 		this->receivedBytes.load(),

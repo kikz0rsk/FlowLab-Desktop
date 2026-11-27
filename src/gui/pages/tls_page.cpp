@@ -88,10 +88,11 @@ void TlsPage::listView_activated(const QModelIndex &index) {
 	}
 
 	auto readLock = connection->getReadLock();
-	ui->sourceIpText->setText(QString::fromStdString(connection->getSrcIp().toString()));
-	ui->destinationIpText->setText(QString::fromStdString(connection->getDstIp().toString()));
-	ui->sourcePortText->setText(QString::number((uint) connection->getSrcPort()));
-	ui->destinationPortText->setText(QString::number(connection->getDstPort()));
+	const auto& addr = connection->getSocketAddress();
+	ui->sourceIpText->setText(QString::fromStdString(addr.srcIp.toString()));
+	ui->destinationIpText->setText(QString::fromStdString(addr.dstIp.toString()));
+	ui->sourcePortText->setText(QString::number((uint) addr.srcPort));
+	ui->destinationPortText->setText(QString::number(addr.dstPort));
 
 	if (const auto proc = connection->getProcessor<LogProcessor>()) {
 		const auto lock = std::scoped_lock(proc->getMutex());
@@ -124,16 +125,17 @@ void TlsPage::listView_activated(const QModelIndex &index) {
 }
 
 void TlsPage::onAddConnection(std::shared_ptr<TcpConnection> connection) {
+	const auto& addr = connection->getSocketAddress();
 	auto *orderNum = new QStandardItem(QString::number(connection->getOrderNum()));
 	orderNum->setData(QVariant(connection->getOrderNum()), Qt::UserRole);
 	auto *clientIp = new QStandardItem(QString::fromStdString(connection->getClient()->getClientIp().toString()));
 	clientIp->setData(QVariant::fromValue(connection));
-	auto *srcIp = new QStandardItem(QString::fromStdString(connection->getSrcIp().toString()));
-	auto *srcPort = new QStandardItem(QString::number((uint) connection->getSrcPort()));
-	srcPort->setData(QVariant(connection->getSrcPort()), Qt::UserRole);
-	auto *dstIp = new QStandardItem(QString::fromStdString(connection->getDstIp().toString()));
-	auto *dstPort = new QStandardItem(QString::number(connection->getDstPort()));
-	dstPort->setData(QVariant(connection->getDstPort()), Qt::UserRole);
+	auto *srcIp = new QStandardItem(QString::fromStdString(addr.srcIp.toString()));
+	auto *srcPort = new QStandardItem(QString::number((uint) addr.srcPort));
+	srcPort->setData(QVariant(addr.srcPort), Qt::UserRole);
+	auto *dstIp = new QStandardItem(QString::fromStdString(addr.dstIp.toString()));
+	auto *dstPort = new QStandardItem(QString::number(addr.dstPort));
+	dstPort->setData(QVariant(addr.dstPort), Qt::UserRole);
 	QString domainStr;
 	if (const auto tlsProc = connection->getProcessor<TlsProcessor>(); tlsProc) {
 		domainStr = QString::fromStdString(tlsProc->getServerNameIndication());

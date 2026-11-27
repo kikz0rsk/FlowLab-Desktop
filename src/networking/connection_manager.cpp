@@ -6,13 +6,14 @@ void ConnectionManager::addConnection(const std::shared_ptr<Connection> &connect
 	if (connections.size() > 3000) {
 		cleanUp();
 	}
+	const auto& addr = connection->getSocketAddress();
 	connections[
 		getKey(
 			connection->getClient()->getClientIp(),
-			connection->getSrcIp(),
-			connection->getDstIp(),
-			connection->getSrcPort(),
-			connection->getDstPort(),
+			addr.srcIp,
+			addr.dstIp,
+			addr.srcPort,
+			addr.dstPort,
 			connection->getProtocol()
 		)
 	] = connection;

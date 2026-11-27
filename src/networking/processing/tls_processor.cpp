@@ -32,7 +32,7 @@ void TlsProcessor::init(const ProcessorInitContext& ctx) {
 }
 
 std::vector<uint8_t> TlsProcessor::processDataToSocket(std::span<const uint8_t> data, ProcessorRuntimeContext &context, NextForwarderCallback next) {
-	if (!this->state.enabled || !pcpp::SSLLayer::isSSLPort(context.connection->getDstPort())) {
+	if (!this->state.enabled || !pcpp::SSLLayer::isSSLPort(context.connection->getSocketAddress().dstPort)) {
 		return next(data);
 	}
 
@@ -74,7 +74,7 @@ std::vector<uint8_t> TlsProcessor::processDataToSocket(std::span<const uint8_t> 
 				}
 			}
 		}
-		initTlsClient(context.connection->getDstPort());
+		initTlsClient(context.connection->getSocketAddress().dstPort);
 		if (auto client = context.connection->getClient(); client) {
 			client->getConnectionManager()->markAsTlsConnection(std::dynamic_pointer_cast<TcpConnection>(context.connection));
 		}
@@ -84,7 +84,7 @@ std::vector<uint8_t> TlsProcessor::processDataToSocket(std::span<const uint8_t> 
 }
 
 std::vector<uint8_t> TlsProcessor::processDataToDevice(std::span<const uint8_t> data, ProcessorRuntimeContext &context, NextForwarderCallback next) {
-	if (!pcpp::SSLLayer::isSSLPort(context.connection->getDstPort())) {
+	if (!pcpp::SSLLayer::isSSLPort(context.connection->getSocketAddress().dstPort)) {
 		// if not TLS/SSL, pass through unchanged
 		return next(data);
 	}

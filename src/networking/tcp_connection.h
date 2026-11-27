@@ -38,10 +38,7 @@ class TcpConnection : public Connection {
 		TcpConnection(
 			std::shared_ptr<ProxyService> proxyService,
 			std::shared_ptr<Client> client,
-			const pcpp::IPAddress& src_ip,
-			const pcpp::IPAddress& dst_ip,
-			uint16_t src_port,
-			uint16_t dst_port,
+			SocketAddress sockAddress,
 			ndpi::ndpi_detection_module_struct *ndpiStruct
 		);
 
