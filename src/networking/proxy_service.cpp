@@ -291,6 +291,6 @@ void ProxyService::setEnableTlsRelay(bool enable) {
 	this->enableTlsRelay = enable;
 }
 
-bool ProxyService::getEnableTlsRelay() const {
+bool ProxyService::isTlsRelayEnabled() const {
 	return this->enableTlsRelay.load();
 }

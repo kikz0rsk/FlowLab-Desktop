@@ -215,6 +215,10 @@ std::atomic_uint64_t Connection::getReceivedBytes() const {
 	return receivedBytes.load();
 }
 
+std::shared_ptr<ProxyService> Connection::getProxyService() const {
+	return proxyService;
+}
+
 void Connection::logToFile() {
 	if (remoteSocketStatus != RemoteSocketStatus::CLOSED) {
 		return;

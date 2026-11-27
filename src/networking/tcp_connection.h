@@ -26,8 +26,6 @@ class TcpConnection : public Connection {
 		static constexpr const char *CLIENT_TAG = "CLIENT>>>>>>>>>";
 		static constexpr int MAX_DATA_STREAM_SIZE = 1'000'000;
 
-		bool doTlsRelay = false;
-
 		boost::asio::ip::tcp::socket destSocket;
 		TcpState tcpState{};
 		TcpStatus tcpStatus = TcpStatus::CLOSED;

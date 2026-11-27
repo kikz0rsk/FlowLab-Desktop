@@ -144,5 +144,5 @@ class ProxyService : public std::enable_shared_from_this<ProxyService> {
 	public:
 		boost::asio::io_context& getIoContext();
 		void setEnableTlsRelay(bool enable);
-		[[nodiscard]] bool getEnableTlsRelay() const;
+		[[nodiscard]] bool isTlsRelayEnabled() const;
 };

@@ -28,11 +28,11 @@ TlsProcessor::TlsProcessor() {
 void TlsProcessor::init(const ProcessorInitContext& ctx) {
 	this->conn = std::weak_ptr(std::dynamic_pointer_cast<TcpConnection>(ctx.connection));
 	this->state = {};
+	this->state.enabled = ctx.connection->getProxyService()->isTlsRelayEnabled();
 }
 
 std::vector<uint8_t> TlsProcessor::processDataToSocket(std::span<const uint8_t> data, ProcessorRuntimeContext &context, NextForwarderCallback next) {
-	if (!pcpp::SSLLayer::isSSLPort(context.connection->getDstPort())) {
-		// if not TLS/SSL, pass through unchanged
+	if (!this->state.enabled || !pcpp::SSLLayer::isSSLPort(context.connection->getDstPort())) {
 		return next(data);
 	}
 

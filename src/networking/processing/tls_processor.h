@@ -26,6 +26,7 @@ class TlsProcessor : public IProcessor {
 
 		struct State {
 			bool ready = false;
+			bool enabled = false;
 			std::vector<std::string> domains;
 			std::vector<uint8_t> tlsHandshakeBuffer{};
 			std::string serverNameIndication{};

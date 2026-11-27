@@ -173,5 +173,7 @@ class Connection : public std::enable_shared_from_this<Connection> {
 
 		[[nodiscard]] std::atomic_uint64_t getReceivedBytes() const;
 
+		[[nodiscard]] std::shared_ptr<ProxyService> getProxyService() const;
+
 		virtual void logToFile();
 };

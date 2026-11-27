@@ -48,7 +48,6 @@ TcpConnection::~TcpConnection() {
 void TcpConnection::resetState() {
 	this->tcpState = TcpState{};
 	this->maxSegmentSize = DEFAULT_MAX_SEGMENT_SIZE;
-	this->doTlsRelay = false;
 	this->domains.clear();
 	setRemoteSocketStatus(RemoteSocketStatus::CLOSED);
 	setTcpStatus(TcpStatus::CLOSED);
@@ -143,8 +142,6 @@ boost::asio::awaitable<void> TcpConnection::processPacketFromDevice(pcpp::Layer 
 		}
 
 		resetState();
-		this->doTlsRelay = pcpp::SSLLayer::isSSLPort(dstPort) && this->proxyService && this->proxyService->getEnableTlsRelay();
-
 		this->tcpState.ackNumber = packetSequenceNumber + 1;
 		std::random_device rd;
 		std::mt19937 gen(rd());
