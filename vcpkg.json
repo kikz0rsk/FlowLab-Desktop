@@ -4,6 +4,7 @@
     "boost-signals2",
     "botan",
     "nlohmann-json",
-    "openssl"
+    "openssl",
+    "abseil"
   ]
 }

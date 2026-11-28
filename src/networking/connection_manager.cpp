@@ -38,7 +38,7 @@ std::shared_ptr<Connection> ConnectionManager::find(
 	return connectionEntry->second;
 }
 
-std::unordered_map<std::string, std::shared_ptr<Connection>> & ConnectionManager::getConnections() {
+absl::flat_hash_map<std::string, std::shared_ptr<Connection>> & ConnectionManager::getConnections() {
 	return connections;
 }
 
@@ -67,7 +67,8 @@ void ConnectionManager::cleanUp() {
 			this->tlsConnectionAddedSignal(false, tcpCon);
 			tlsConnections.erase(tcpCon);
 		}
-		it = connections.erase(it);
+		connections.erase(it);
+		++it;
 	}
 }
 

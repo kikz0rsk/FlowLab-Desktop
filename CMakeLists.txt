@@ -14,6 +14,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 find_package(OpenSSL REQUIRED)
 find_package(botan CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(absl CONFIG REQUIRED)
 
 include_directories(${PcapPlusPlus_INCLUDE_DIRS})
 include_directories(lib/include/)
@@ -81,6 +82,8 @@ target_link_libraries(network-analyzer-gui PUBLIC
         OpenSSL::Crypto OpenSSL::SSL
         ndpi
         nlohmann_json::nlohmann_json
+        absl::flat_hash_map
+        absl::flat_hash_set
 )
 
 if (WIN32)

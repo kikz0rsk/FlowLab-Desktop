@@ -2,11 +2,11 @@
 
 #include <functional>
 #include <memory>
-#include <set>
-#include <unordered_map>
 
 #include <boost/signals2.hpp>
 #include <pcapplusplus/IpAddress.h>
+#include <absl/container/flat_hash_map.h>
+#include <absl/container/flat_hash_set.h>
 
 #include "protocol.h"
 
@@ -17,8 +17,8 @@ class ConnectionManager {
 	protected:
 		unsigned long long orderNum = 0;
 		int maxConnections = 1000;
-		std::unordered_map<std::string, std::shared_ptr<Connection>> connections{};
-		std::set<std::shared_ptr<TcpConnection>> tlsConnections{};
+		absl::flat_hash_map<std::string, std::shared_ptr<Connection>> connections{};
+		absl::flat_hash_set<std::shared_ptr<TcpConnection>> tlsConnections{};
 		boost::signals2::signal<void (bool, std::shared_ptr<Connection>)> connectionAddedSignal;
 		boost::signals2::signal<void (bool, std::shared_ptr<TcpConnection>)> tlsConnectionAddedSignal;
 
@@ -34,7 +34,7 @@ class ConnectionManager {
 			Protocol protocol
 		);
 
-		[[nodiscard]] std::unordered_map<std::string, std::shared_ptr<Connection>>& getConnections();
+		[[nodiscard]] absl::flat_hash_map<std::string, std::shared_ptr<Connection>>& getConnections();
 
 		[[nodiscard]] boost::signals2::signal<void(bool, std::shared_ptr<Connection>)>& getConnectionAddedSignal() {
 			return connectionAddedSignal;
