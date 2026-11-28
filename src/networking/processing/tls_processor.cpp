@@ -83,7 +83,7 @@ std::vector<uint8_t> TlsProcessor::processDataToSocket(std::span<const uint8_t> 
 }
 
 std::vector<uint8_t> TlsProcessor::processDataToDevice(std::span<const uint8_t> data, ProcessorRuntimeContext &context, NextForwarderCallback next) {
-	if (!pcpp::SSLLayer::isSSLPort(context.connection->getSocketAddress().dstPort)) {
+	if (!this->state.enabled || !pcpp::SSLLayer::isSSLPort(context.connection->getSocketAddress().dstPort)) {
 		// if not TLS/SSL, pass through unchanged
 		return next(data);
 	}
