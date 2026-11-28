@@ -98,15 +98,15 @@ bool Client::processIncomingData() {
 	bool isIpv6 = false;
 	unsigned int totalLength{};
 
-	if ((widen(buffer[0] >> 4U) & 0xFU) == 6U) {
+	if (((widen(buffer[0]) >> 4U) & 0xFU) == 6U) {
 		isIpv6 = true;
 	}
 
 	if (isIpv6) {
-		const auto payloadLength = widen(buffer[4] << 8U) | widen(buffer[5]);
+		const auto payloadLength = (widen(buffer[4]) << 8U) | widen(buffer[5]);
 		totalLength = payloadLength + 40;
 	} else {
-		totalLength = widen(buffer[2] << 8U) | widen(buffer[3]);
+		totalLength = (widen(buffer[2]) << 8U) | widen(buffer[3]);
 	}
 
 	if (std::cmp_less(buffer.size(), totalLength)) {
