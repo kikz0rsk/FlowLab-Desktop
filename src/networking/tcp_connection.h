@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QStandardItemModel>
 #include <regex>
 #include <thread>
 
