@@ -61,7 +61,7 @@ class ServerForwarder {
 
 	public:
 		ServerForwarder(
-			const Botan::X509_Certificate& origCert,
+			Botan::X509_Certificate  origCert,
 			DataReceivedCallback dataReceivedCallback,
 			DataReadyCallback dataReadyCallback,
 			TlsAlertCallback tlsAlertCallback,

@@ -50,8 +50,7 @@ void DnsManager::processDns(const pcpp::DnsLayer& layer) {
 		}
 
 		DnsEntry& dnsEntry = *dnsEntryPtr;
-		const std::string dnsResponseDataStr = dnsTypeToString(dnsQuery->getDnsType()) + ": " + dnsQuery->getData()->toString();
-		if (!dnsEntry.answers.contains(dnsResponseDataStr)) {
+		if (const std::string dnsResponseDataStr = dnsTypeToString(dnsQuery->getDnsType()) + ": " + dnsQuery->getData()->toString(); !dnsEntry.answers.contains(dnsResponseDataStr)) {
 			dnsEntry.answers.insert(dnsResponseDataStr);
 		}
 
@@ -59,12 +58,11 @@ void DnsManager::processDns(const pcpp::DnsLayer& layer) {
 	}
 }
 
-std::shared_ptr<DnsEntry> DnsManager::getDnsEntry(const std::string &domain) {
-	for (auto& entry: this->dnsEntries) {
-		if (entry->domain == domain) {
-			return entry;
-		}
+std::shared_ptr<DnsEntry> DnsManager::getDnsEntry(std::string_view domain) {
+	const auto find = std::ranges::find_if(this->dnsEntries, [domain](const auto& e) { return e->domain == domain; });
+	if (find == this->dnsEntries.end()) {
+		return {};
 	}
 
-	return {};
+	return *find;
 }

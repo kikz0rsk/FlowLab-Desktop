@@ -16,7 +16,7 @@ class LogsWindow : public QWidget
 
 	public:
 		explicit LogsWindow(QWidget *parent = nullptr);
-		~LogsWindow();
+		~LogsWindow() override;
 
 	signals:
 		void onLog(std::string log);

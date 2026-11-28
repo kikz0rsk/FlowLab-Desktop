@@ -82,7 +82,7 @@ void TlsPage::enableTlsRelayCheckbox_clicked(Qt::CheckState state) const {
 }
 
 void TlsPage::listView_activated(const QModelIndex &index) {
-	auto connection = index.sibling(index.row(), 1).data(Qt::UserRole + 1).value<std::shared_ptr<TcpConnection>>();
+	const auto connection = index.sibling(index.row(), 1).data(Qt::UserRole + 1).value<std::shared_ptr<TcpConnection>>();
 	if (!connection) {
 		return;
 	}
@@ -91,21 +91,21 @@ void TlsPage::listView_activated(const QModelIndex &index) {
 	const auto& addr = connection->getSocketAddress();
 	ui->sourceIpText->setText(QString::fromStdString(addr.srcIp.toString()));
 	ui->destinationIpText->setText(QString::fromStdString(addr.dstIp.toString()));
-	ui->sourcePortText->setText(QString::number((uint) addr.srcPort));
+	ui->sourcePortText->setText(QString::number(static_cast<uint>(addr.srcPort)));
 	ui->destinationPortText->setText(QString::number(addr.dstPort));
 
 	if (const auto proc = connection->getProcessor<LogProcessor>()) {
 		const auto lock = std::scoped_lock(proc->getMutex());
 		if (showMode == 0) {
-			std::vector<char> buffer(proc->getStream().begin(), proc->getStream().end());
-			ui->connectionStream->setPlainText(QString::fromUtf8(buffer.data(), buffer.size()));
+			const std::vector<char> buffer(proc->getStream().begin(), proc->getStream().end());
+			ui->connectionStream->setPlainText(QString::fromUtf8(buffer.data(), static_cast<qsizetype>(buffer.size())));
 		} else {
 			std::vector<char> buffer(proc->getStream().begin(), proc->getStream().end());
 			if (buffer.size() % 2 == 1) {
 				buffer.emplace_back(0);
 			}
 			const auto length = buffer.size() / 2;
-			ui->connectionStream->setPlainText(QString::fromUtf16((const char16_t *) buffer.data(), length));
+			ui->connectionStream->setPlainText(QString::fromUtf16(reinterpret_cast<const char16_t *>(buffer.data()), static_cast<qsizetype>(length)));
 		}
 	}
 
@@ -131,7 +131,7 @@ void TlsPage::onAddConnection(std::shared_ptr<TcpConnection> connection) {
 	auto *clientIp = new QStandardItem(QString::fromStdString(connection->getClient()->getClientIp().toString()));
 	clientIp->setData(QVariant::fromValue(connection));
 	auto *srcIp = new QStandardItem(QString::fromStdString(addr.srcIp.toString()));
-	auto *srcPort = new QStandardItem(QString::number((uint) addr.srcPort));
+	auto *srcPort = new QStandardItem(QString::number(static_cast<uint>(addr.srcPort)));
 	srcPort->setData(QVariant(addr.srcPort), Qt::UserRole);
 	auto *dstIp = new QStandardItem(QString::fromStdString(addr.dstIp.toString()));
 	auto *dstPort = new QStandardItem(QString::number(addr.dstPort));

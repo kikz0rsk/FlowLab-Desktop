@@ -20,7 +20,7 @@ class ConnectionsPage : public QWidget
 
 	public:
 		explicit ConnectionsPage(MainWindow& mainWindow, QWidget *parent = nullptr);
-		~ConnectionsPage();
+		~ConnectionsPage() override;
 
 	signals:
 		void addConnection(std::shared_ptr<Connection> connection);

@@ -32,7 +32,7 @@ Connection::Connection(
 }
 
 void Connection::sendToDevice(const pcpp::Packet &packet) {
-	pcpp::RawPacket rawPacket(packet.getRawPacket()->getRawData(),
+	const pcpp::RawPacket rawPacket(packet.getRawPacket()->getRawData(),
 		packet.getRawPacket()->getRawDataLen(),
 		packet.getRawPacket()->getPacketTimeStamp(),
 		false,
@@ -49,7 +49,7 @@ void Connection::sendToDevice(const pcpp::Packet &packet) {
 		this->client->getTlsConnection()->send(
 			std::span(packet.getRawPacketReadOnly()->getRawData(), packet.getRawPacketReadOnly()->getRawDataLen())
 		);
-	} catch (const std::exception &e) {
+	} catch (const std::exception&) {
 		log("failed to send data, closing connection");
 		closeAllForce();
 	}
@@ -192,30 +192,32 @@ void Connection::logToFile() {
 		return;
 	}
 
-	std::unique_ptr<ndpi::ndpi_serializer> ndpiSerializer = std::make_unique<ndpi::ndpi_serializer>();
+	const std::unique_ptr<ndpi::ndpi_serializer> ndpiSerializer = std::make_unique<ndpi::ndpi_serializer>();
 	ndpi::ndpi_init_serializer(ndpiSerializer.get(), ndpi::ndpi_serialization_format::ndpi_serialization_format_json);
 	ndpi::ndpi_dpi2json(ndpiStr, ndpiFlow.get(), *ndpiProtocol, ndpiSerializer.get());
 	std::uint32_t length{};
-	char *buf = ndpi::ndpi_serializer_get_buffer(ndpiSerializer.get(), &length);
+	const char *buf = ndpi::ndpi_serializer_get_buffer(ndpiSerializer.get(), &length);
 	std::istringstream stream(buf);
 	nlohmann::json json;
 	stream >> json;
 	const auto& addr = this->sockAddress;
 
-	this->fileWriter->writeConnectionLog(
-		connStartTime.time_since_epoch().count() / 1'000'000,
-		std::chrono::system_clock::now().time_since_epoch().count() / 1'000'000,
-		this->client->getClientIp().toString(),
-		addr.srcIp.toString(),
-		addr.srcPort,
-		addr.dstIp.toString(),
-		addr.dstPort,
-		this->protocol == Protocol::TCP ? "TCP" : "UDP",
-		this->sentBytes.load(),
-		this->receivedBytes.load(),
-		this->sentPacketCount.load(),
-		this->receivedPacketCount.load(),
-		this->domains,
-		json
-	);
+	const ConnLogData<decltype(this->domains.cbegin())> data {
+		.connStartTime = static_cast<uint64_t>(connStartTime.time_since_epoch().count() / 1'000'000),
+		.connCloseTime = static_cast<uint64_t>(std::chrono::system_clock::now().time_since_epoch().count() / 1'000'000),
+		.clientIp = this->client->getClientIp().toString(),
+		.sourceIp = addr.srcIp.toString(),
+		.srcPort = addr.srcPort,
+		.dstIp = addr.dstIp.toString(),
+		.dstPort = addr.dstPort,
+		.protocol = this->protocol == Protocol::TCP ? "TCP" : "UDP",
+		.bytesSent = this->sentBytes.load(),
+		.bytesReceived = this->receivedBytes.load(),
+		.packetsSent = this->sentPacketCount.load(),
+		.packetsReceived = this->receivedPacketCount.load(),
+		.ndpiResponse = this->domains,
+		.domains = std::ranges::subrange(this->domains),
+	};
+
+	this->fileWriter->writeConnectionLog(data);
 }

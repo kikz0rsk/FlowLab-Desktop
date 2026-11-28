@@ -24,6 +24,10 @@
 #include "udp_connection.h"
 #include "../utils/owned_parsed_packet.h"
 
+constexpr unsigned int widen(uint8_t byte) {
+	return byte;
+}
+
 Client::Client(
 	std::weak_ptr<ProxyService> proxyService,
 	boost::asio::ip::tcp::socket clientSocket,
@@ -45,7 +49,7 @@ boost::asio::awaitable<void> Client::readTls() {
 	try {
 		while (clientSocket.is_open()) {
 			std::array<uint8_t, 16 * 1024> data{};
-			auto len = co_await clientSocket.async_read_some(boost::asio::buffer(data), boost::asio::use_awaitable);
+			const auto len = co_await clientSocket.async_read_some(boost::asio::buffer(data), boost::asio::use_awaitable);
 			this->tlsConnection->received_data(std::span<const uint8_t>(data.data(), len));
 		}
 	} catch (const boost::system::system_error & e) {
@@ -55,6 +59,8 @@ boost::asio::awaitable<void> Client::readTls() {
 			Logger::get().log(std::format("Error reading from client {}: {}", this->clientSocket.remote_endpoint().address().to_string(), e.what()));
 		}
 	}
+
+	co_return;
 }
 
 boost::asio::awaitable<void> Client::writeTls() {
@@ -65,8 +71,8 @@ boost::asio::awaitable<void> Client::writeTls() {
 	this->writeTlsActive = true;
 
 	while (!this->encryptedQueueToDevice.empty()) {
-		const std::vector<uint8_t> chunk(this->encryptedQueueToDevice.begin(), this->encryptedQueueToDevice.end());
-		std::size_t written = co_await boost::asio::async_write(
+		const std::vector chunk(this->encryptedQueueToDevice.begin(), this->encryptedQueueToDevice.end());
+		const std::size_t written = co_await boost::asio::async_write(
 			this->clientSocket,
 			boost::asio::buffer(chunk),
 			boost::asio::use_awaitable
@@ -76,7 +82,7 @@ boost::asio::awaitable<void> Client::writeTls() {
 		}
 		this->encryptedQueueToDevice.erase(
 			this->encryptedQueueToDevice.begin(),
-			this->encryptedQueueToDevice.begin() + written
+			this->encryptedQueueToDevice.begin() + static_cast<std::vector<uint8_t>::difference_type>(written)
 		);
 	}
 
@@ -90,17 +96,17 @@ bool Client::processIncomingData() {
 	}
 
 	bool isIpv6 = false;
-	int totalLength{};
+	unsigned int totalLength{};
 
-	if (((buffer[0] >> 4) & 0xF) == 6) {
+	if ((widen(buffer[0] >> 4U) & 0xFU) == 6U) {
 		isIpv6 = true;
 	}
 
 	if (isIpv6) {
-		const auto payloadLength = (buffer[4] << 8) | (buffer[5]);
+		const auto payloadLength = widen(buffer[4] << 8U) | widen(buffer[5]);
 		totalLength = payloadLength + 40;
 	} else {
-		totalLength = (buffer[2] << 8) | (buffer[3]);
+		totalLength = widen(buffer[2] << 8U) | widen(buffer[3]);
 	}
 
 	if (std::cmp_less(buffer.size(), totalLength)) {
@@ -129,10 +135,10 @@ bool Client::processIncomingData() {
 	pcpp::IPAddress dstIp;
 
 	proxyServicePtr->getPcapWriter()->writePacket(*packet->packet.getRawPacketReadOnly());
-	if (const auto ipv4Layer = dynamic_cast<pcpp::IPv4Layer *>(packet->packet.getFirstLayer()); ipv4Layer != nullptr) {
+	if (const auto* ipv4Layer = dynamic_cast<pcpp::IPv4Layer *>(packet->packet.getFirstLayer()); ipv4Layer != nullptr) {
 		srcIp = ipv4Layer->getSrcIPAddress();
 		dstIp = ipv4Layer->getDstIPAddress();
-	} else if (const auto ipv6Layer = dynamic_cast<pcpp::IPv6Layer *>(packet->packet.getFirstLayer()); ipv6Layer != nullptr) {
+	} else if (const auto* ipv6Layer = dynamic_cast<pcpp::IPv6Layer *>(packet->packet.getFirstLayer()); ipv6Layer != nullptr) {
 		srcIp = ipv6Layer->getSrcIPAddress();
 		dstIp = ipv6Layer->getDstIPAddress();
 	} else {
@@ -145,11 +151,11 @@ bool Client::processIncomingData() {
 	uint16_t dstPort{};
 	Protocol protocol = Protocol::UDP;
 
-	if (auto tcpPacket = packet->packet.getLayerOfType<pcpp::TcpLayer>()) {
+	if (const auto* tcpPacket = packet->packet.getLayerOfType<pcpp::TcpLayer>()) {
 		srcPort = tcpPacket->getSrcPort();
 		dstPort = tcpPacket->getDstPort();
 		protocol = Protocol::TCP;
-	} else if (auto udpPacket = packet->packet.getLayerOfType<pcpp::UdpLayer>()) {
+	} else if (const auto* udpPacket = packet->packet.getLayerOfType<pcpp::UdpLayer>()) {
 		srcPort = udpPacket->getSrcPort();
 		dstPort = udpPacket->getDstPort();
 		protocol = Protocol::UDP;
@@ -164,7 +170,7 @@ bool Client::processIncomingData() {
 	// 		Protocol::TCP ? "TCP" : "UDP") + " packet from " + srcIp.toString() + ":" + std::to_string(srcPort) + " to " + dstIp.toString() + ":" + std::to_string(dstPort)
 	// );
 
-	if (const auto dnsLayer = packet->packet.getLayerOfType<pcpp::DnsLayer>()) {
+	if (const auto* dnsLayer = packet->packet.getLayerOfType<pcpp::DnsLayer>()) {
 		proxyServicePtr->getDnsManager()->processDns(*dnsLayer);
 	}
 
@@ -178,7 +184,7 @@ bool Client::processIncomingData() {
 		};
 
 		if (protocol == Protocol::TCP) {
-			if (auto tcpPacket = packet->packet.getLayerOfType<pcpp::TcpLayer>()) {
+			if (const auto* tcpPacket = packet->packet.getLayerOfType<pcpp::TcpLayer>()) {
 				if (tcpPacket->getTcpHeader()->synFlag == 0) {
 					Logger::get().log("Received non-SYN packet for non-existing connection, ignoring...");
 					sendRst(srcIp, dstIp, srcPort, dstPort, isIpv6, tcpPacket->getTcpHeader()->ackNumber);
@@ -221,18 +227,18 @@ bool Client::processIncomingData() {
 void Client::sendRst(pcpp::IPAddress srcIp, pcpp::IPAddress dstIp, uint16_t srcPort, uint16_t dstPort, bool isIpv6, uint32_t sequenceNumber) {
 	pcpp::Layer *ipLayer = nullptr;
 	if (isIpv6) {
-		auto ipv6Layer = new pcpp::IPv6Layer(dstIp.getIPv6(), srcIp.getIPv6());
+		auto* ipv6Layer = new pcpp::IPv6Layer(dstIp.getIPv6(), srcIp.getIPv6());
 		ipv6Layer->getIPv6Header()->hopLimit = 64;
 		ipv6Layer->getIPv6Header()->nextHeader = pcpp::IPProtocolTypes::PACKETPP_IPPROTO_TCP;
 		ipLayer = ipv6Layer;
 	} else {
-		auto ipv4Layer = new pcpp::IPv4Layer(dstIp.getIPv4(), srcIp.getIPv4());
+		auto* ipv4Layer = new pcpp::IPv4Layer(dstIp.getIPv4(), srcIp.getIPv4());
 		ipv4Layer->getIPv4Header()->timeToLive = 64;
 		ipv4Layer->getIPv4Header()->protocol = pcpp::IPProtocolTypes::PACKETPP_IPPROTO_TCP;
 		ipLayer = ipv4Layer;
 	}
 
-	auto tcpLayer = new pcpp::TcpLayer(dstPort, srcPort);
+	auto* tcpLayer = new pcpp::TcpLayer(dstPort, srcPort);
 	tcpLayer->getTcpHeader()->rstFlag = 1;
 	tcpLayer->getTcpHeader()->ackNumber = 0;
 	tcpLayer->getTcpHeader()->sequenceNumber = sequenceNumber;

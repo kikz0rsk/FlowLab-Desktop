@@ -59,10 +59,10 @@ class TlsProcessor : public IProcessor {
 		std::vector<uint8_t> processDataToSocket(std::span<const uint8_t> data, ProcessorRuntimeContext &context, NextForwarderCallback next) override;
 		std::vector<uint8_t> processDataToDevice(std::span<const uint8_t> data, ProcessorRuntimeContext &context, NextForwarderCallback next) override;
 
-		std::string getServerNameIndication() const;
-		std::string getTlsRelayStatus() const;
-		std::vector<std::string> getDomains() const;
-		const State& getState() const;
+		[[nodiscard]] std::string getServerNameIndication() const;
+		[[nodiscard]] std::string getTlsRelayStatus() const;
+		[[nodiscard]] std::vector<std::string> getDomains() const;
+		[[nodiscard]] const State& getState() const;
 
 	private:
 		void onTlsClientDataToSend(std::span<const uint8_t> data);
@@ -77,5 +77,6 @@ class TlsProcessor : public IProcessor {
 
 		void initTlsClient(uint16_t dstPort);
 		void initTlsServer(const Botan::X509_Certificate &cert);
-		std::vector<uint8_t> takeBuffer(std::vector<uint8_t> &buffer);
+
+		static std::vector<uint8_t> takeBuffer(std::vector<uint8_t> &buffer);
 };

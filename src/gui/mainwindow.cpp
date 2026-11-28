@@ -1,8 +1,7 @@
 #include <QDebug>
-#include <iostream>
+#include <QMessageBox>
 #include <utility>
 #include <pcapplusplus/SystemUtils.h>
-#include <QMessageBox>
 
 #include "gui/mainwindow.h"
 

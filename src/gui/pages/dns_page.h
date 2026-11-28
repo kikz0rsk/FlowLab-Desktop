@@ -19,7 +19,7 @@ class DnsPage : public QWidget
 
 	public:
 		explicit DnsPage(MainWindow& mainWindow, std::shared_ptr<DnsManager> dnsManager, QWidget *parent = nullptr);
-		~DnsPage();
+		~DnsPage() override;
 
 	signals:
 		void addDnsEntrySignal(std::shared_ptr<DnsEntry> dns);

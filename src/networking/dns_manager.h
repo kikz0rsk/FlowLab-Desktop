@@ -23,7 +23,7 @@ class DnsManager {
 
 		void processDns(const pcpp::DnsLayer& layer);
 
-		[[nodiscard]] std::shared_ptr<DnsEntry> getDnsEntry(const std::string &ip);
+		[[nodiscard]] std::shared_ptr<DnsEntry> getDnsEntry(std::string_view domain);
 
 		std::shared_ptr<DnsEntry> addDnsEntry(DnsEntry &&entry);
 

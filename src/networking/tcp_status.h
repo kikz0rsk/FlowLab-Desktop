@@ -10,27 +10,26 @@ enum class TcpStatus {
 	ESTABLISHED,
 	FIN_WAIT_1,
 	FIN_WAIT_2,
-	CLOSE_WAIT
+	CLOSE_WAIT,
 };
 
-constexpr std::array<std::string, 6> TCP_STATUS_STRINGS = {
+constexpr std::array<const char*, 6> TCP_STATUS_STRINGS = {
 	"CLOSED",
 	"SYN_RECEIVED",
 	"ESTABLISHED",
 	"FIN_WAIT_1",
 	"FIN_WAIT_2",
-	"CLOSE_WAIT"
+	"CLOSE_WAIT",
 };
 
 inline std::string tcpStatusToString(TcpStatus status) {
 	return TCP_STATUS_STRINGS.at(static_cast<size_t>(status));
 }
 
-inline TcpStatus tcpStatusFromString(const std::string &status) {
-	for (size_t i = 0; i < TCP_STATUS_STRINGS.size(); ++i) {
-		if (TCP_STATUS_STRINGS[i] == status) {
-			return static_cast<TcpStatus>(i);
-		}
+inline TcpStatus tcpStatusFromString(std::string_view status) {
+	const auto& iter = std::ranges::find_if(TCP_STATUS_STRINGS, [status](const auto& e) { return e == status; });
+	if (iter != TCP_STATUS_STRINGS.end()) {
+		return static_cast<TcpStatus>(std::distance(TCP_STATUS_STRINGS.begin(), iter));
 	}
 	throw std::invalid_argument("Invalid TCP status string");
 }

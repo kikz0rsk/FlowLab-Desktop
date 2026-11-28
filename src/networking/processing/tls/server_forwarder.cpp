@@ -6,6 +6,8 @@
 #include <botan/tls_session_manager_memory.h>
 #include <botan/x509_ext.h>
 
+#include <utility>
+
 #include "../../../logging/logger.h"
 
 ServerForwarderCredentials::ServerForwarderCredentials() = default;
@@ -29,7 +31,7 @@ std::shared_ptr<Botan::Private_Key> ServerForwarderCredentials::private_key_for(
 }
 
 ServerForwarder::ServerForwarder(
-	const Botan::X509_Certificate &origCert,
+	Botan::X509_Certificate origCert,
 	DataReceivedCallback dataReceivedCallback,
 	DataReadyCallback dataReadyCallback,
 	TlsAlertCallback tlsAlertCallback,
@@ -39,7 +41,7 @@ ServerForwarder::ServerForwarder(
 	dataReadyCallback(std::move(dataReadyCallback)),
 	tlsAlertCallback(std::move(tlsAlertCallback)),
 	successCallback(std::move(successCallback)),
-	originalCert(origCert) {
+	originalCert(std::move(origCert)) {
 	caCert = Botan::X509_Certificate(R"(flowlab_ca.cer)");
 	Botan::DataSource_Stream in(R"(flowlab_ca.pkcs8)");
 	caKey = Botan::PKCS8::load_key(in);
@@ -66,8 +68,7 @@ ServerForwarder::ServerForwarder(
 	options.is_CA = false;
 	options.constraints = originalCert.constraints();
 
-	auto origSubjectAlternateNames = originalCert.v3_extensions().get(Botan::OID("2.5.29.17"));
-	if (origSubjectAlternateNames) {
+	if (auto origSubjectAlternateNames = originalCert.v3_extensions().get(Botan::OID("2.5.29.17"))) {
 		options.extensions.add(origSubjectAlternateNames->copy());
 	}
 

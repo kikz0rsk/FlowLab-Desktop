@@ -32,7 +32,7 @@ void DnsPage::addDnsToTable(std::shared_ptr<DnsEntry> dns) {
 }
 
 void DnsPage::changeSelectedEntry(const QModelIndex &index) {
-	auto dns = model->index(index.row(), 0).data(Qt::UserRole + 1).value<std::shared_ptr<DnsEntry>>();
+	const auto dns = model->index(index.row(), 0).data(Qt::UserRole + 1).value<std::shared_ptr<DnsEntry>>();
 	if (!dns) {
 		return;
 	}

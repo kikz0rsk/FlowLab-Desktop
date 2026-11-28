@@ -29,8 +29,8 @@ class MainWindow : public QMainWindow
 	Q_OBJECT
 
 	public:
-		MainWindow(std::shared_ptr<ProxyService> proxyService, QWidget *parent = nullptr);
-		~MainWindow();
+		explicit MainWindow(std::shared_ptr<ProxyService> proxyService, QWidget *parent = nullptr);
+		~MainWindow() override;
 
 		void actionShow_logs_clicked();
 

@@ -21,7 +21,7 @@ class TlsPage : public QWidget
 
 	public:
 		explicit TlsPage(MainWindow& mainWindow, QWidget *parent = nullptr);
-		~TlsPage();
+		~TlsPage() override;
 
 	signals:
 		void addConnection(std::shared_ptr<TcpConnection> connection);

@@ -28,7 +28,7 @@ void ProxyService::ServerCallbacks::tls_emit_data(std::span<const uint8_t> data)
 	if (!client.isWriteTlsActive()) {
 		boost::asio::co_spawn(
 			this->ioContext,
-			[this]() -> boost::asio::awaitable<void> {
+			[this] -> boost::asio::awaitable<void> {
 				co_await this->client.writeTls();
 			},
 			boost::asio::detached
@@ -62,9 +62,9 @@ void ProxyService::ServerCallbacks::tls_verify_cert_chain(
 		throw Botan::Invalid_Argument("Certificate chain was empty");
 	}
 
-	Botan::Path_Validation_Restrictions restrictions(false, policy.minimum_signature_strength());
+	const Botan::Path_Validation_Restrictions restrictions(false, policy.minimum_signature_strength());
 
-	Botan::Path_Validation_Result result = x509_path_validate(
+	const Botan::Path_Validation_Result result = x509_path_validate(
 		cert_chain,
 		restrictions,
 		trusted_roots,
@@ -111,9 +111,7 @@ std::shared_ptr<Botan::Private_Key> ProxyService::ServerCredentials::private_key
 
 std::shared_ptr<Botan::Private_Key> ProxyService::tlsProxyKey {};
 
-ProxyService::ProxyService() : ioContext(1), ndpi(ndpi::ndpi_init_detection_module(nullptr)) {
-	dnsManager = std::make_shared<DnsManager>();
-
+ProxyService::ProxyService() : ioContext(1), ndpi(ndpi::ndpi_init_detection_module(nullptr)), dnsManager(std::make_shared<DnsManager>()) {
 	if (ndpi == nullptr) {
 		throw std::runtime_error("Failed to initialize nDPI");
 	}
@@ -191,11 +189,11 @@ void ProxyService::stop() {
 		thread.join();
 	}
 	for (const auto& client : clients) {
-		for (auto& conn : client->getConnectionManager()->getConnections()) {
-			if (conn.second->getRemoteSocketStatus() == RemoteSocketStatus::CLOSED) {
+		for (const auto& conn : client->getConnectionManager()->getConnections() | std::views::values) {
+			if (conn->getRemoteSocketStatus() == RemoteSocketStatus::CLOSED) {
 				continue;
 			}
-			conn.second->closeSocketSoft();
+			conn->closeSocketSoft();
 		}
 	}
 }
@@ -230,7 +228,7 @@ boost::asio::awaitable<void> ProxyService::acceptLoop() {
 			boost::asio::co_spawn(this->ioContext, [ptr = shared_from_this(), socket = std::move(socket)] mutable -> boost::asio::awaitable<void> {
 				co_await ptr->handleClient(std::move(socket));
 			}, boost::asio::detached);
-		} catch (const std::exception &e) {}
+		} catch (const std::exception&) {}
 	}
 
 	co_return;
@@ -277,8 +275,8 @@ boost::asio::awaitable<void> ProxyService::handleClient(boost::asio::ip::tcp::so
 }
 
 void ProxyService::cleanUpAfterClient(std::shared_ptr<Client> client) {
-	for (const auto& conn : client->getConnectionManager()->getConnections()) {
-		conn.second->closeAllForce();
+	for (const auto& conn : client->getConnectionManager()->getConnections() | std::views::values) {
+		conn->closeAllForce();
 	}
 	this->deviceConnectionSignal(false, client, this->clients.empty() ? 0 : this->clients.size() - 1);
 }

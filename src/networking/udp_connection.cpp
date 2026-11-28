@@ -64,18 +64,20 @@ boost::asio::awaitable<void> UdpConnection::openSocket() {
 			boost::asio::use_awaitable
 		);
 
+		setRemoteSocketStatus(RemoteSocketStatus::ESTABLISHED);
+		this->connStartTime = std::chrono::system_clock::now();
+		ProcessorInitContext ctx{
+			.connection = shared_from_this(),
+		};
+		std::ranges::for_each(this->processors, [&ctx](auto& processor) { processor->init(ctx); });
+
 		boost::asio::co_spawn(this->proxyService->getIoContext(), [this, ptr = shared_from_this()] -> boost::asio::awaitable<void> {
 			co_await this->readLoop();
 		}, boost::asio::detached);
 	} catch (const boost::system::system_error& err) {
 		log(std::format("Failed to connect: {}", err.what()));
 		closeSocketSoft();
-
-		co_return;
 	}
-
-	setRemoteSocketStatus(RemoteSocketStatus::ESTABLISHED);
-	this->connStartTime = std::chrono::system_clock::now();
 }
 
 boost::asio::awaitable<void> UdpConnection::readLoop() {
@@ -121,7 +123,7 @@ boost::asio::awaitable<void> UdpConnection::read() {
 	unsigned long long length;
 	try {
 		length = co_await this->destSocket.async_receive(boost::asio::buffer(buffer), boost::asio::use_awaitable);
-	} catch (const boost::system::system_error& err) {
+	} catch (const boost::system::system_error&) {
 		closeSocketSoft();
 
 		throw;
@@ -153,7 +155,7 @@ void UdpConnection::sendDataToDevice(std::span<const uint8_t> data) {
 	size_t offset = 0;
 	while (offset < data.size()) {
 		const unsigned int length = std::min(offset + DEFAULT_MAX_SEGMENT_SIZE, data.size()) - offset;
-		const auto packet = encapsulateResponseDataToPacket(std::span(data.begin() + offset, data.begin() + offset + length));
+		const auto packet = encapsulateResponseDataToPacket(std::span(data.begin() + static_cast<decltype(data)::difference_type>(offset), data.begin() + static_cast<decltype(data)::difference_type>(offset) + length));
 		if (!packet) {
 			break;
 		}

@@ -147,8 +147,7 @@ boost::asio::awaitable<void> TcpConnection::processPacketFromDevice(pcpp::Layer 
 
 		setTcpStatus(TcpStatus::SYN_RECEIVED);
 
-		const auto windowScaleOpt = tcpLayer->getTcpOption(pcpp::TcpOptionEnumType::Window);
-		if (!windowScaleOpt.isNull()) {
+		if (const auto windowScaleOpt = tcpLayer->getTcpOption(pcpp::TcpOptionEnumType::Window); !windowScaleOpt.isNull()) {
 			this->tcpState.windowSizeMultiplier = 1 << windowScaleOpt.getValueAs<uint8_t>();
 		}
 
@@ -166,7 +165,7 @@ boost::asio::awaitable<void> TcpConnection::processPacketFromDevice(pcpp::Layer 
 	this->tcpState.remoteWindowSize = pcpp::netToHost16(tcpLayer->getTcpHeader()->windowSize) * this->tcpState.windowSizeMultiplier;
 
 	if (tcpLayer->getTcpHeader()->ackFlag == 1) {
-		auto packetAckNumber = pcpp::netToHost32(tcpLayer->getTcpHeader()->ackNumber);
+		const auto packetAckNumber = pcpp::netToHost32(tcpLayer->getTcpHeader()->ackNumber);
 		this->tcpState.lastRemoteAckedNum = std::max(packetAckNumber, this->tcpState.lastRemoteAckedNum);
 		const long long unAcked = static_cast<long long>(this->tcpState.seqNumber) - static_cast<long long>(this->tcpState.lastRemoteAckedNum);
 		this->tcpState.unAckedBytes = std::max(unAcked, 0LL);
@@ -283,6 +282,8 @@ boost::asio::awaitable<void> TcpConnection::processPacketFromDevice(pcpp::Layer 
 		this->tcpState.finSeqNumber = this->tcpState.seqNumber;
 		this->tcpState.seqNumber += 1;
 	}
+
+	co_return;
 }
 
 boost::asio::awaitable<void> TcpConnection::openSocket() {
@@ -468,7 +469,7 @@ void TcpConnection::sendDataToDevice(std::span<const uint8_t> data) {
 	while (offset < data.size()) {
 		const unsigned int length = std::min(offset + maxSegmentSize, data.size()) - offset;
 		const bool isLast = offset + length == data.size();
-		const auto packet = encapsulateResponseDataToPacket(std::span(data.begin() + offset, data.begin() + offset + length));
+		const auto packet = encapsulateResponseDataToPacket(std::span(data.begin() + static_cast<decltype(data)::difference_type>(offset), data.begin() + static_cast<decltype(data)::difference_type>(offset) + length));
 		if (!packet) {
 			break;
 		}
@@ -514,7 +515,7 @@ void TcpConnection::setTcpStatus(TcpStatus tcpStatus) {
 	if (this->tcpStatus == tcpStatus) {
 		return;
 	}
-	auto old = this->tcpStatus;
+	const auto old = this->tcpStatus;
 	this->tcpStatus = tcpStatus;
 	log(std::format("TCP status changed from {} to {}", tcpStatusToString(old), tcpStatusToString(tcpStatus)));
 

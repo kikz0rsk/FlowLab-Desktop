@@ -11,6 +11,6 @@ struct ProcessorInitContext {
 struct ProcessorRuntimeContext {
 	std::shared_ptr<Connection> connection;
 	pcpp::Layer *origPacket = nullptr;
-	boost::asio::io_context& ioContext;
+	std::reference_wrapper<boost::asio::io_context> ioContext;
 	std::map<std::string, std::string, std::less<>> meta{};
 };

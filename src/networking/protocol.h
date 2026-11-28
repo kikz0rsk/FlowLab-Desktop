@@ -2,5 +2,5 @@
 
 enum class Protocol {
 	TCP,
-	UDP
+	UDP,
 };

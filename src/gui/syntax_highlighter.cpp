@@ -10,7 +10,7 @@ FlowlabSyntaxHighlighter::FlowlabSyntaxHighlighter(QObject *parent) : QSyntaxHig
 void FlowlabSyntaxHighlighter::highlightBlock(const QString &text) {
 	QTextCharFormat highlightFormat;
 	highlightFormat.setBackground(QBrush(QColor::fromRgb(252, 129, 74)));
-	if (const auto textEdit = dynamic_cast<QTextEdit *>(parent()); textEdit) {
+	if (const auto* textEdit = dynamic_cast<QTextEdit *>(parent()); textEdit) {
 		const QFont font = textEdit->font();
 		highlightFormat.setFont(font);
 	}
@@ -18,8 +18,8 @@ void FlowlabSyntaxHighlighter::highlightBlock(const QString &text) {
 	for (const QRegularExpression& regexp : std::as_const(keywords)) {
 		QRegularExpressionMatchIterator matchIterator = regexp.globalMatch(text);
 		while (matchIterator.hasNext()) {
-			QRegularExpressionMatch match = matchIterator.next();
-			setFormat(match.capturedStart(), match.capturedLength(), highlightFormat);
+			const QRegularExpressionMatch match = matchIterator.next();
+			setFormat(static_cast<int>(match.capturedStart()), static_cast<int>(match.capturedLength()), highlightFormat);
 		}
 	}
 }

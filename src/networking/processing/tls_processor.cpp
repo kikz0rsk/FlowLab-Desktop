@@ -22,8 +22,7 @@
 #include "pcapplusplus/SSLLayer.h"
 #include "pcapplusplus/SystemUtils.h"
 
-TlsProcessor::TlsProcessor() {
-}
+TlsProcessor::TlsProcessor() = default;
 
 void TlsProcessor::init(const ProcessorInitContext& ctx) {
 	this->conn = std::weak_ptr(std::dynamic_pointer_cast<TcpConnection>(ctx.connection));
@@ -75,7 +74,7 @@ std::vector<uint8_t> TlsProcessor::processDataToSocket(std::span<const uint8_t> 
 			}
 		}
 		initTlsClient(context.connection->getSocketAddress().dstPort);
-		if (auto client = context.connection->getClient(); client) {
+		if (const auto client = context.connection->getClient(); client) {
 			client->getConnectionManager()->markAsTlsConnection(std::dynamic_pointer_cast<TcpConnection>(context.connection));
 		}
 	}
@@ -153,14 +152,14 @@ void TlsProcessor::onTlsClientGotCertificate(const Botan::X509_Certificate &cert
 			this->state.domains.emplace_back(domain);
 		}
 	}
-	const auto& altName = cert.subject_alt_name();
-	if (altName.has_items() && !altName.dn().to_string().empty()) {
+
+	if (const auto& altName = cert.subject_alt_name(); altName.has_items() && !altName.dn().to_string().empty()) {
 		this->state.domains.emplace_back(altName.dn().to_string());
 	}
 
 	this->state.ready = true;
-	auto& tlsHandshakeBuffer = this->state.tlsHandshakeBuffer;
-	if (!tlsHandshakeBuffer.empty()) {
+
+	if (auto& tlsHandshakeBuffer = this->state.tlsHandshakeBuffer;!tlsHandshakeBuffer.empty()) {
 		const std::vector data(tlsHandshakeBuffer.begin(), tlsHandshakeBuffer.end());
 		this->state.serverTlsForwarder->getServer()->received_data(data);
 		tlsHandshakeBuffer.clear();

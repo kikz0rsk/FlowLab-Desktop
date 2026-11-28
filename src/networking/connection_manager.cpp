@@ -29,8 +29,8 @@ std::shared_ptr<Connection> ConnectionManager::find(
 	uint16_t dstPort,
 	Protocol protocol
 ) {
-	auto key = getKey(clientIp, srcIp, dstIp, srcPort, dstPort, protocol);
-	auto connectionEntry = connections.find(key);
+	const auto key = getKey(clientIp, srcIp, dstIp, srcPort, dstPort, protocol);
+	const auto connectionEntry = connections.find(key);
 	if (connectionEntry == connections.end()) {
 		return {};
 	}

@@ -73,7 +73,7 @@ void ConnectionsPage::utf16Button_clicked() {
 }
 
 void ConnectionsPage::listView_activated(const QModelIndex &index) {
-	auto connection = index.sibling(index.row(), 1).data(Qt::UserRole + 1).value<std::shared_ptr<Connection>>();
+	const auto connection = index.sibling(index.row(), 1).data(Qt::UserRole + 1).value<std::shared_ptr<Connection>>();
 	if (!connection) {
 		return;
 	}
@@ -84,7 +84,7 @@ void ConnectionsPage::listView_activated(const QModelIndex &index) {
 	const auto& addr = connection->getSocketAddress();
 	ui->sourceIpText->setText(QString::fromStdString(addr.srcIp.toString()));
 	ui->destinationIpText->setText(QString::fromStdString(addr.dstIp.toString()));
-	ui->sourcePortText->setText(QString::number((uint) addr.srcPort));
+	ui->sourcePortText->setText(QString::number(static_cast<uint>(addr.srcPort)));
 	ui->destinationPortText->setText(QString::number(addr.dstPort));
 
 	const auto logProc = connection->getProcessor<LogProcessor>();
@@ -92,18 +92,18 @@ void ConnectionsPage::listView_activated(const QModelIndex &index) {
 		std::vector<char> buffer;
 		{
 			const auto& stream = logProc->getStream();
-			std::shared_lock lock(logProc->getMutex());
+			const std::shared_lock lock(logProc->getMutex());
 			buffer = std::vector<char>(stream.begin(), stream.end());
 		}
 
 		if (showMode == 0) {
-			ui->connectionStream->setPlainText(QString::fromUtf8(buffer.data(), buffer.size()));
+			ui->connectionStream->setPlainText(QString::fromUtf8(buffer.data(), static_cast<decltype(buffer)::difference_type>(buffer.size())));
 		} else {
 			if (buffer.size() % 2 == 1) {
 				buffer.emplace_back(0);
 			}
 			const auto length = buffer.size() / 2;
-			ui->connectionStream->setPlainText(QString::fromUtf16((const char16_t *) buffer.data(), length));
+			ui->connectionStream->setPlainText(QString::fromUtf16(reinterpret_cast<const char16_t *>(buffer.data()), static_cast<qsizetype>(length)));
 		}
 	}
 
@@ -112,11 +112,11 @@ void ConnectionsPage::listView_activated(const QModelIndex &index) {
 		ndpi::ndpi_protocol2name(mainWindow.getProxyService()->getNdpiStruct(), *connection->getNdpiProtocol(), buffer.data(), buffer.size());
 		ui->protocolText->setText(QString::fromUtf8(buffer.data()));
 
-		std::unique_ptr<ndpi::ndpi_serializer> ndpiSerializer = std::make_unique<ndpi::ndpi_serializer>();
+		const std::unique_ptr<ndpi::ndpi_serializer> ndpiSerializer = std::make_unique<ndpi::ndpi_serializer>();
 		ndpi::ndpi_init_serializer(ndpiSerializer.get(), ndpi::ndpi_serialization_format::ndpi_serialization_format_json);
 		ndpi::ndpi_dpi2json(mainWindow.getProxyService()->getNdpiStruct(), connection->getNdpiFlow().get(), *connection->getNdpiProtocol(), ndpiSerializer.get());
 		std::uint32_t length{};
-		char *buf = ndpi::ndpi_serializer_get_buffer(ndpiSerializer.get(), &length);
+		const char *buf = ndpi::ndpi_serializer_get_buffer(ndpiSerializer.get(), &length);
 		ui->ndpiJson->setPlainText(QString::fromUtf8(buf, length));
 	} else {
 		ui->ndpiJson->clear();
@@ -137,7 +137,7 @@ void ConnectionsPage::onAddConnection(std::shared_ptr<Connection> connection) {
 	auto *clientIp = new QStandardItem(QString::fromStdString(connection->getClient()->getClientIp().toString()));
 	clientIp->setData(QVariant::fromValue(connection));
 	auto *srcIp = new QStandardItem(QString::fromStdString(addr.srcIp.toString()));
-	auto *srcPort = new QStandardItem(QString::number((uint) addr.srcPort));
+	auto *srcPort = new QStandardItem(QString::number(static_cast<uint>(addr.srcPort)));
 	srcPort->setData(QVariant(addr.srcPort), Qt::UserRole);
 	auto *dstIp = new QStandardItem(QString::fromStdString(addr.dstIp.toString()));
 	auto *dstPort = new QStandardItem(QString::number(addr.dstPort));

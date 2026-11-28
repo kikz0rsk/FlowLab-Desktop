@@ -11,7 +11,7 @@ int main(int argc, char *argv[]) {
 	std::signal(SIGPIPE, SIG_IGN);
 #endif
 	TracyNoop;
-	auto proxyService = std::make_shared<ProxyService>();
+	const auto proxyService = std::make_shared<ProxyService>();
 	QApplication a(argc, argv);
 	MainWindow w(proxyService);
 	w.show();
